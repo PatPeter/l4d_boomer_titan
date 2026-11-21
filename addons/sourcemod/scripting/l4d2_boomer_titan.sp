@@ -12,6 +12,10 @@
  * timer, so holding right-click kills at the normal swing rate; the cooldown
  * ConVar is an extra minimum on top of that.
  *
+ * Each kill also heals the boomer by boomer_titan_health_percent of the health
+ * the common had (default 50%: a full 50 HP common gives 25 HP). This can take
+ * the boomer above his normal max health.
+ *
  * Stacks are reset when the boomer dies (after spawning them), disconnects, or
  * a new round starts.
  *
@@ -22,6 +26,7 @@
  *   boomer_titan_kills_per_swing  "1"    Most commons one swing can kill
  *   boomer_titan_cooldown         "0.5"  Minimum seconds between killing swings
  *   boomer_titan_max_spawn        "50"   Most commons a dying boomer releases
+ *   boomer_titan_health_percent   "50"   % of each killed common's health the boomer gains
  *   boomer_titan_bots             "1"    1 = bot boomers collect stacks too
  *   boomer_titan_announce         "1"    1 = chat message on death, hint on each stack
  *   boomer_titan_debug            "0"    1 = print kills and spawns to the server console
@@ -52,6 +57,7 @@ ConVar g_cvCone;
 ConVar g_cvKillsPerSwing;
 ConVar g_cvCooldown;
 ConVar g_cvMaxSpawn;
+ConVar g_cvHealthPercent;
 ConVar g_cvBots;
 ConVar g_cvAnnounce;
 ConVar g_cvDebug;
@@ -61,7 +67,7 @@ public Plugin myinfo =
     name        = "L4D2 Boomer Titan",
     author      = "",
     description = "Boomers claw common infected to death and release them all when they die",
-    version     = "1.0",
+    version     = "1.1",
     url         = ""
 };
 
@@ -85,6 +91,9 @@ public void OnPluginStart()
     g_cvMaxSpawn = CreateConVar("boomer_titan_max_spawn", "50",
         "Most common infected a dying boomer releases, no matter how many stacks he has.",
         FCVAR_NOTIFY, true, 1.0, true, 200.0);
+    g_cvHealthPercent = CreateConVar("boomer_titan_health_percent", "50",
+        "Percent of each killed common's health the boomer gains (can go above his max health). 0 = none.",
+        FCVAR_NOTIFY, true, 0.0, true, 1000.0);
     g_cvBots = CreateConVar("boomer_titan_bots", "1",
         "1 = bot boomers can also kill commons and collect stacks, 0 = only human boomers.",
         FCVAR_NOTIFY, true, 0.0, true, 1.0);
@@ -155,11 +164,18 @@ public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3
 
     g_fNextSwing[client] = now + g_cvCooldown.FloatValue;
 
-    int killed = SwingAtCommons(client);
+    int healthTaken;
+    int killed = SwingAtCommons(client, healthTaken);
     if (killed > 0)
     {
         g_iStacks[client] += killed;
-        DebugMsg("%N killed %d common(s), now has %d stack(s).", client, killed, g_iStacks[client]);
+
+        int gain = RoundToNearest(float(healthTaken) * g_cvHealthPercent.FloatValue / 100.0);
+        if (gain > 0)
+            SetEntityHealth(client, GetClientHealth(client) + gain);
+
+        DebugMsg("%N killed %d common(s) (%d HP), gained %d HP (now %d), has %d stack(s).",
+            client, killed, healthTaken, gain, GetClientHealth(client), g_iStacks[client]);
         if (g_cvAnnounce.BoolValue && !IsFakeClient(client))
             PrintHintText(client, "Stacks: %d", g_iStacks[client]);
     }
@@ -178,9 +194,9 @@ bool IsLiveBoomer(int client)
 
 /**
  * Kills up to kills_per_swing living commons in the swing cone, closest first.
- * Returns how many died.
+ * Returns how many died; healthTaken gets the total health they had before dying.
  */
-int SwingAtCommons(int client)
+int SwingAtCommons(int client, int &healthTaken)
 {
     float eye[3], ang[3], fwd[3];
     GetClientEyePosition(client, eye);
@@ -222,10 +238,16 @@ int SwingAtCommons(int client)
     targets.Sort(Sort_Ascending, Sort_Float);
 
     int killed = 0;
+    healthTaken = 0;
     for (int i = 0; i < targets.Length && killed < maxKills; i++)
     {
-        if (KillCommon(client, targets.Get(i, 1)))
+        int common = targets.Get(i, 1);
+        int health = GetEntProp(common, Prop_Data, "m_iHealth");
+        if (KillCommon(client, common))
+        {
             killed++;
+            healthTaken += health;
+        }
     }
     delete targets;
     return killed;
