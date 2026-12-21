@@ -13,7 +13,7 @@
  * ConVar is an extra minimum on top of that.
  *
  * Each kill also heals the boomer by boomer_titan_health_percent of the health
- * the common had (default 50%: a full 50 HP common gives 25 HP). This can take
+ * the common had (default 100%: a full 50 HP common gives 50 HP). This can take
  * the boomer above his normal max health.
  *
  * Stacks are reset when the boomer dies (after spawning them), disconnects, or
@@ -26,7 +26,7 @@
  *   boomer_titan_kills_per_swing  "1"    Most commons one swing can kill
  *   boomer_titan_cooldown         "0.5"  Minimum seconds between killing swings
  *   boomer_titan_max_spawn        "50"   Most commons a dying boomer releases
- *   boomer_titan_health_percent   "50"   % of each killed common's health the boomer gains
+ *   boomer_titan_health_percent   "100"  % of each killed common's health the boomer gains
  *   boomer_titan_bots             "1"    1 = bot boomers collect stacks too
  *   boomer_titan_announce         "1"    1 = chat message on death, hint on each stack
  *   boomer_titan_debug            "0"    1 = print kills and spawns to the server console
@@ -67,7 +67,7 @@ public Plugin myinfo =
     name        = "L4D2 Boomer Titan",
     author      = "",
     description = "Boomers claw common infected to death and release them all when they die",
-    version     = "1.1",
+    version     = "1.2",
     url         = ""
 };
 
@@ -91,7 +91,7 @@ public void OnPluginStart()
     g_cvMaxSpawn = CreateConVar("boomer_titan_max_spawn", "50",
         "Most common infected a dying boomer releases, no matter how many stacks he has.",
         FCVAR_NOTIFY, true, 1.0, true, 200.0);
-    g_cvHealthPercent = CreateConVar("boomer_titan_health_percent", "50",
+    g_cvHealthPercent = CreateConVar("boomer_titan_health_percent", "100",
         "Percent of each killed common's health the boomer gains (can go above his max health). 0 = none.",
         FCVAR_NOTIFY, true, 0.0, true, 1000.0);
     g_cvBots = CreateConVar("boomer_titan_bots", "1",
