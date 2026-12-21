@@ -1,5 +1,5 @@
 /**
- * L4D2 Boomer Titan
+ * L4D Boomer Titan
  *
  * Boomers (bot or player) can right-click (claw swing, IN_ATTACK2) to kill
  * common infected in front of them. Every common a boomer kills gives him one
@@ -19,7 +19,7 @@
  * Stacks are reset when the boomer dies (after spawning them), disconnects, or
  * a new round starts.
  *
- * ConVars (saved in cfg/sourcemod/l4d2_boomer_titan.cfg):
+ * ConVars (saved in cfg/sourcemod/l4d_boomer_titan.cfg):
  *   boomer_titan_enable           "1"    1 = plugin on, 0 = off
  *   boomer_titan_range            "90"   How far a swing reaches (units, from the eyes)
  *   boomer_titan_cone             "50"   Half-angle in degrees of the swing cone
@@ -64,10 +64,10 @@ ConVar g_cvDebug;
 
 public Plugin myinfo =
 {
-    name        = "L4D2 Boomer Titan",
+    name        = "L4D Boomer Titan",
     author      = "",
     description = "Boomers claw common infected to death and release them all when they die",
-    version     = "1.2",
+    version     = "2.0",
     url         = ""
 };
 
@@ -104,8 +104,8 @@ public void OnPluginStart()
         "1 = print kills and spawns to the server console.",
         FCVAR_NONE, true, 0.0, true, 1.0);
 
-    // Creates cfg/sourcemod/l4d2_boomer_titan.cfg on first load
-    AutoExecConfig(true, "l4d2_boomer_titan");
+    // Creates cfg/sourcemod/l4d_boomer_titan.cfg on first load
+    AutoExecConfig(true, "l4d_boomer_titan");
 
     HookEvent("player_death", Event_PlayerDeath);
     HookEvent("round_start", Event_RoundStart, EventHookMode_PostNoCopy);
