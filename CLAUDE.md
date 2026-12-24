@@ -10,10 +10,13 @@ A single-file SourceMod plugin (`addons/sourcemod/scripting/l4d_boomer_titan.sp`
 
 ```sh
 ./build.sh --no-push   # compile only, into addons/sourcemod/plugins/ (*.smx is gitignored)
-./build.sh             # compile and install into the server's plugins/
+./build.sh --no-reload # compile and install into the server's plugins/
+./build.sh             # compile, install and reload on the live server
 ```
 
-`build.sh` uses the SourceMod compiler and includes from the local L4D2 server at `~/left4dead2/left4dead2/addons/sourcemod`, which `SERVER_SM` overrides. It chooses `spcomp` or `spcomp64` to match `srcds_linux` (the server is currently 32-bit). A plain `./build.sh` installs into the live server, so use `--no-push` just to check that it compiles.
+`build.sh` uses the SourceMod compiler and includes from the local L4D2 server at `~/left4dead2/left4dead2/addons/sourcemod`, which `SERVER_SM` overrides. It chooses `spcomp` or `spcomp64` to match `srcds_linux` (the server is currently 32-bit). A plain `./build.sh` installs into the live server and sends `sm plugins reload l4d_boomer_titan` to its `left4dead2` screen session, so use `--no-push` just to check that it compiles.
+
+Reload only works once the server has loaded the plugin; the first time it needs `sm plugins load l4d_boomer_titan` or a map change.
 
 There is no test suite. Testing happens in-game after `sm plugins reload l4d_boomer_titan`: set `boomer_titan_debug 1` to log each kill, stack count and release to the server console.
 
